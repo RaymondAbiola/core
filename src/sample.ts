@@ -67,3 +67,17 @@ export function sampleIds(ids: readonly string[], opts: SampleOptions): string[]
   const random = mulberry32(hash(opts.seed));
   return shufflePick(pool, count, random);
 }
+
+// samples from each group independently and returns a flat list of chosen ids.
+// the same seed applied across groups is deterministic per group.
+export function stratifiedSampleIds(
+  groups: Record<string, readonly string[]>,
+  opts: SampleOptions,
+): string[] {
+  const result: string[] = [];
+  for (const [group, ids] of Object.entries(groups)) {
+    const groupSeed = `${opts.seed}:${group}`;
+    result.push(...sampleIds(ids, { ...opts, seed: groupSeed }));
+  }
+  return result.sort(compareIds);
+}
