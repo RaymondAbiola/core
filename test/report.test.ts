@@ -169,4 +169,16 @@ describe('renderReportMarkdown', () => {
     const clean: Batch = { name: 'x', createdAt: now, transfers: [], rejections: [] };
     expect(renderReportMarkdown(buildReport(clean))).toContain('None.');
   });
+
+  it('translates headings and reason labels into the requested locale', () => {
+    const md = renderReportMarkdown(buildReport(batch, outcomes), { locale: 'fr' });
+    expect(md).toContain('# Réconciliation: Dec payout');
+    expect(md).toContain('Numéro de téléphone invalide');
+    expect(md).toContain('Inscription en double');
+  });
+
+  it('defaults to English when no locale is given', () => {
+    const md = renderReportMarkdown(buildReport(batch, outcomes), {});
+    expect(md).toContain('# Reconciliation');
+  });
 });
