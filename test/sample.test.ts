@@ -50,4 +50,24 @@ describe('sampleIds', () => {
     expect(() => sampleIds(ids, { seed: 's', percent: 0 })).toThrow(RangeError);
     expect(() => sampleIds(ids, { seed: 's', percent: 101 })).toThrow(RangeError);
   });
+
+  it('excludes given ids before sampling', () => {
+    const sample = sampleIds(ids, { seed: 'nov', size: 8, exclude: ['1', '2', '3'] });
+    expect(sample).toHaveLength(8);
+    expect(sample).not.toContain('1');
+    expect(sample).not.toContain('2');
+    expect(sample).not.toContain('3');
+  });
+
+  it('gives the same result when exclude list has the same members, regardless of order', () => {
+    const a = sampleIds(ids, { seed: 'nov', size: 8, exclude: ['5', '10', '15'] });
+    const b = sampleIds(ids, { seed: 'nov', size: 8, exclude: ['15', '5', '10'] });
+    expect(a).toEqual(b);
+  });
+
+  it('excludes duplicates silently', () => {
+    const sample = sampleIds(ids, { seed: 'nov', size: 8, exclude: ['1', '1', '2'] });
+    expect(sample).not.toContain('1');
+    expect(sample).not.toContain('2');
+  });
 });
